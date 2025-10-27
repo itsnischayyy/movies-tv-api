@@ -1,0 +1,470 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+		"name": "Movies & TV Shows API",
+		"description": "A comprehensive collection for testing the Favorite Movies & TV Shows API. \n\n**Workflow:**\n1. Run `Create a Valid Movie` first to automatically set the `{{entryId}}` variable.\n2. Use the other endpoints like `Get Entry by ID`, `Update`, and `Delete` which rely on that variable.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Entries (CRUD)",
+			"item": [
+				{
+					"name": "Create a Valid Movie",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"const response = pm.response.json();",
+									"if (response && response.data && response.data.id) {",
+									"    pm.collectionVariables.set(\"entryId\", response.data.id);",
+									"    console.log(\"Set entryId to: \", response.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"The Dark Knight\",\n  \"type\": \"Movie\",\n  \"director\": \"Christopher Nolan\",\n  \"budget\": 185.0,\n  \"location\": \"Chicago, USA\",\n  \"duration\": 152,\n  \"year\": 2008,\n  \"genre\": \"Action, Crime, Drama\",\n  \"rating\": 9.0,\n  \"description\": \"When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.\",\n  \"is_favorite\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/entries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries"
+							]
+						},
+						"description": "Creates a new movie entry. A successful request will automatically set the `{{entryId}}` collection variable for use in other requests."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a Valid TV Show",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Stranger Things\",\n  \"type\": \"TV Show\",\n  \"director\": \"The Duffer Brothers\",\n  \"location\": \"Atlanta, Georgia\",\n  \"duration\": 51,\n  \"year\": 2016,\n  \"genre\": \"Horror, Sci-Fi\",\n  \"rating\": 8.7,\n  \"description\": \"When a young boy disappears, his mother, a police chief and his friends must confront terrifying supernatural forces in order to get him back.\",\n  \"is_favorite\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/entries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Entry (Validation Error)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Invalid Movie\",\n  \"type\": \"Movie\",\n  \"director\": \"A. Director\",\n  \"location\": \"Someplace\",\n  \"duration\": 90,\n  \"year\": 1800 \n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/entries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries"
+							]
+						},
+						"description": "This request should fail with a 400 Bad Request because the year is out of the valid range."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Entry by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries/{{entryId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries",
+								"{{entryId}}"
+							]
+						},
+						"description": "Retrieves the specific entry that was created in the `Create a Valid Movie` request. Make sure to run that request first."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Entry by ID (Not Found)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Attempts to retrieve an entry with a non-existent UUID. Should return a 404 Not Found error."
+					},
+					"response": []
+				},
+				{
+					"name": "Update an Entry (PATCH)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rating\": 9.1,\n    \"is_favorite\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/entries/{{entryId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries",
+								"{{entryId}}"
+							]
+						},
+						"description": "Performs a partial update on the created entry, changing only its rating and favorite status. Requires `{{entryId}}` to be set."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete an Entry",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries/{{entryId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries",
+								"{{entryId}}"
+							]
+						},
+						"description": "Deletes the entry created earlier. Requires `{{entryId}}` to be set. Should return a 204 No Content status."
+					},
+					"response": []
+				}
+			],
+			"description": "Core Create, Read, Update, Delete operations."
+		},
+		{
+			"name": "2. Listing, Filtering & Sorting",
+			"item": [
+				{
+					"name": "Get All Entries (Default)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Entries (Paginated)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries?page=2&limit=3",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "2"
+								},
+								{
+									"key": "limit",
+									"value": "3"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by Type (Movie)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries?type=Movie",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "Movie"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sort by Year (Ascending)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries?sort_by=year&order=asc",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries"
+							],
+							"query": [
+								{
+									"key": "sort_by",
+									"value": "year"
+								},
+								{
+									"key": "order",
+									"value": "asc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Combined Filter & Sort",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries?type=Movie&min_rating=8.5&sort_by=rating&order=desc",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "Movie"
+								},
+								{
+									"key": "min_rating",
+									"value": "8.5"
+								},
+								{
+									"key": "sort_by",
+									"value": "rating"
+								},
+								{
+									"key": "order",
+									"value": "desc"
+								}
+							]
+						},
+						"description": "Finds all movies with a rating of at least 8.5, sorted by the highest rating first."
+					},
+					"response": []
+				}
+			],
+			"description": "Requests demonstrating the `GET /entries` endpoint with various query parameters."
+		},
+		{
+			"name": "3. Universal Search",
+			"item": [
+				{
+					"name": "Search by Director",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries/search?q=Nolan",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "Nolan"
+								}
+							]
+						},
+						"description": "Searches all fields for the term \"Nolan\"."
+					},
+					"response": []
+				},
+				{
+					"name": "Search by Year",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries/search?q=2016",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "2016"
+								}
+							]
+						},
+						"description": "Searches for entries with the year 2016."
+					},
+					"response": []
+				},
+				{
+					"name": "Search (No Results)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries/search?q=XYZABC",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "XYZABC"
+								}
+							]
+						},
+						"description": "A search query that is unlikely to return any results, demonstrating an empty response."
+					},
+					"response": []
+				}
+			],
+			"description": "Requests for the `GET /entries/search` endpoint."
+		},
+		{
+			"name": "4. Statistics & Health",
+			"item": [
+				{
+					"name": "Get Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/entries/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"entries",
+								"stats"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "entryId",
+			"value": "",
+			"type": "string",
+			"description": "This variable is set automatically after a successful POST /entries request."
+		}
+	]
+}
